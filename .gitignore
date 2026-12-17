@@ -1,0 +1,29 @@
+# Allowlist: this folder holds client PDFs/spreadsheets and credentials.
+# Ignore everything by default, then opt specific code back in.
+*
+!.gitignore
+!README.md
+!.github/
+!.github/**
+
+!k6/
+!k6/*.js
+!k6/*.ps1
+!jmeter/
+!jmeter/*.jmx
+!jmeter/*.ps1
+
+!Surety_Automation/
+!Surety_Automation/package.json
+!Surety_Automation/package-lock.json
+!Surety_Automation/playwright.config.ts
+!Surety_Automation/tsconfig.json
+!Surety_Automation/automation/
+!Surety_Automation/automation/**/*.ts
+
+# Never, even if an allowlist rule above matches
+.env
+.env.*
+node_modules/
+test-results/
+playwright-report/

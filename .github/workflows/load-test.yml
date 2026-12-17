@@ -1,0 +1,41 @@
+name: Load test (k6, staging)
+
+# Read-only load test against STAGING only. Not run on PRs.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Load profile
+        type: choice
+        options: [smoke, load, stress]
+        default: smoke
+  schedule:
+    - cron: "0 6 * * 1-5"   # weekday smoke check, 06:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-test
+  cancel-in-progress: false
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Run k6 (fails the job if thresholds are breached)
+        env:
+          SURETY_STAGING_URL: ${{ secrets.SURETY_STAGING_URL }}
+          SURETY_STAGING_EMAIL: ${{ secrets.SURETY_STAGING_EMAIL }}
+          SURETY_STAGING_PASSWORD: ${{ secrets.SURETY_STAGING_PASSWORD }}
+          PROFILE: ${{ inputs.profile || 'smoke' }}
+        run: k6 run -e PROFILE="$PROFILE" --summary-export=k6-summary.json k6/suretyai-load-test.js
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: k6-summary
+          path: k6-summary.json
+          retention-days: 30
