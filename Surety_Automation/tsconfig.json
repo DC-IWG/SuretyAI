@@ -14,5 +14,5 @@
   "include": [
     "automation/**/*.ts",
     "playwright.config.ts"
-  ]
+, "voyceprofit automation/vp.test.ts"  ]
 }
